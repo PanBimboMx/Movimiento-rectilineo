@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Movimiento Rectilíneo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .student-info {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .student-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .student-details {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            height: fit-content;
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+        }
+        
+        .control-group h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .motion-type {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .motion-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .motion-btn.active {
+            background: #4facfe;
+            color: white;
+            border-color: #4facfe;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #218838;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .simulation-area {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .track {
+            background: #2c3e50;
+            height: 100px;
+            border-radius: 10px;
+            position: relative;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .track-markings {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 48px,
+                #34495e 48px,
+                #34495e 52px
+            );
+        }
+        
+        .object {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: none;
+        }
+        
+        .object::after {
+            content: '🚗';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+        }
+        
+        .data-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .data-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .data-card h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .data-card .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4facfe;
+        }
+        
+        .data-card .unit {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-left: 5px;
+        }
+        
+        .graph {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            height: 300px;
+            position: relative;
+            border: 2px solid #e9ecef;
+        }
+        
+        .graph canvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .data-table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .data-table-container h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .table-wrapper {
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        
+        .data-table th {
+            background: #4facfe;
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .data-table td {
+            padding: 10px 8px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .data-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .data-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        
+        .data-table tbody tr:last-child {
+            background-color: #fff3cd;
+            font-weight: 600;
+        }
+        
+        .graphs-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .formulas-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .formulas-container h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .formulas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .formula-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .formula-card:hover {
+            border-color: #4facfe;
+            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.1);
+        }
+        
+        .formula-card h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            text-align: center;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+        
+        .formula-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .formula-general, .formula-substitution {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .formula-label {
+            display: block;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .formula-text {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            color: #2c3e50;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+        
+        .substitution-text {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            color: #4facfe;
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #bbdefb;
+            font-weight: 600;
+        }
+        
+        .graphs-container h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .graphs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .graph h4 {
+            color: #495057;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .motion-type {
+                flex-direction: column;
+            }
+            
+            .student-name {
+                font-size: 1rem;
+            }
+            
+            .student-details {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="student-info">
+                <div class="student-name">Paredes Ruiz Angel Alejandro</div>
+                <div class="student-details">23380710 • 3IS01V</div>
+            </div>
+            <h1>Simulador de Movimiento Rectilíneo</h1>
+            <p>Experimenta con movimiento uniforme (MRU) y uniformemente variado (MRUV)</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="controls">
+                <div class="control-group">
+                    <h3>Tipo de Movimiento</h3>
+                    <div class="motion-type">
+                        <button class="motion-btn active" data-type="uniform">MRU</button>
+                        <button class="motion-btn" data-type="variable">MRUV</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>Parámetros Iniciales</h3>
+                    <div class="input-group">
+                        <label for="position">Posición inicial (m)</label>
+                        <input type="number" id="position" value="0" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label for="velocity">Velocidad inicial (m/s)</label>
+                        <input type="number" id="velocity" value="5" step="0.1">
+                    </div>
+                    <div class="input-group" id="acceleration-group" style="display: none;">
+                        <label for="acceleration">Aceleración (m/s²)</label>
+                        <input type="number" id="acceleration" value="2" step="0.1">
+                    </div>
+                </div>
+                
+                <div class="control-buttons">
+                    <button class="btn btn-primary" id="startBtn">Iniciar</button>
+                    <button class="btn btn-secondary" id="pauseBtn">Pausar</button>
+                    <button class="btn btn-danger" id="resetBtn">Reiniciar</button>
+                </div>
+            </div>
+            
+            <div class="simulation-area">
+                <div class="track">
+                    <div class="track-markings"></div>
+                    <div class="object" id="movingObject"></div>
+                </div>
+                
+                <div class="data-display">
+                    <div class="data-card">
+                        <h4>Tiempo</h4>
+                        <div class="value" id="timeDisplay">0.0<span class="unit">s</span></div>
+                    </div>
+                    <div class="data-card">
+                        <h4>Posición</h4>
+                        <div class="value" id="positionDisplay">0.0<span class="unit">m</span></div>
+                    </div>
+                    <div class="data-card">
+                        <h4>Velocidad</h4>
+                        <div class="value" id="velocityDisplay">0.0<span class="unit">m/s</span></div>
+                    </div>
+                    <div class="data-card" id="accelCard" style="display: none;">
+                        <h4>Aceleración</h4>
+                        <div class="value" id="accelerationDisplay">0.0<span class="unit">m/s²</span></div>
+                    </div>
+                </div>
+                
+                <div class="data-table-container">
+                    <h3>Tabla de Datos del Movimiento</h3>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="dataTable">
+                            <thead>
+                                <tr>
+                                    <th>Tiempo (s)</th>
+                                    <th>Posición (m)</th>
+                                    <th>Velocidad (m/s)</th>
+                                    <th>Aceleración (m/s²)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <tr>
+                                    <td>0.0</td>
+                                    <td>0.0</td>
+                                    <td>5.0</td>
+                                    <td>0.0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="graphs-container">
+                    <h3>Gráficas del Movimiento</h3>
+                    <div class="graphs-grid">
+                        <div class="graph">
+                            <h4>Posición vs Tiempo</h4>
+                            <canvas id="positionCanvas"></canvas>
+                        </div>
+                        <div class="graph">
+                            <h4>Velocidad vs Tiempo</h4>
+                            <canvas id="velocityCanvas"></canvas>
+                        </div>
+                        <div class="graph">
+                            <h4>Aceleración vs Tiempo</h4>
+                            <canvas id="accelerationCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="formulas-container">
+                    <h3>Fórmulas y Sustituciones</h3>
+                    <div class="formulas-grid">
+                        <div class="formula-card" id="positionFormula">
+                            <h4>Posición</h4>
+                            <div class="formula-content">
+                                <div class="formula-general">
+                                    <span class="formula-label">Fórmula general:</span>
+                                    <div class="formula-text" id="positionFormulaText">x = x₀ + v₀t</div>
+                                </div>
+                                <div class="formula-substitution">
+                                    <span class="formula-label">Sustitución:</span>
+                                    <div class="substitution-text" id="positionSubstitution">x = 0 + 5(0) = 0 m</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="formula-card" id="velocityFormula">
+                            <h4>Velocidad</h4>
+                            <div class="formula-content">
+                                <div class="formula-general">
+                                    <span class="formula-label">Fórmula general:</span>
+                                    <div class="formula-text" id="velocityFormulaText">v = v₀</div>
+                                </div>
+                                <div class="formula-substitution">
+                                    <span class="formula-label">Sustitución:</span>
+                                    <div class="substitution-text" id="velocitySubstitution">v = 5 m/s</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="formula-card" id="accelerationFormula">
+                            <h4>Aceleración</h4>
+                            <div class="formula-content">
+                                <div class="formula-general">
+                                    <span class="formula-label">Fórmula general:</span>
+                                    <div class="formula-text" id="accelerationFormulaText">a = 0</div>
+                                </div>
+                                <div class="formula-substitution">
+                                    <span class="formula-label">Sustitución:</span>
+                                    <div class="substitution-text" id="accelerationSubstitution">a = 0 m/s²</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class MotionSimulator {
+            constructor() {
+                this.isRunning = false;
+                this.isPaused = false;
+                this.startTime = 0;
+                this.pausedTime = 0;
+                this.currentTime = 0;
+                this.motionType = 'uniform';
+                this.animationId = null;
+                
+                // Parámetros físicos
+                this.initialPosition = 0;
+                this.initialVelocity = 5;
+                this.acceleration = 2;
+                
+                // Datos para gráfica
+                this.graphData = [];
+                this.maxDataPoints = 100;
+                
+                this.initializeElements();
+                this.setupEventListeners();
+                this.setupCanvas();
+                this.updateDisplay();
+            }
+            
+            initializeElements() {
+                this.object = document.getElementById('movingObject');
+                this.timeDisplay = document.getElementById('timeDisplay');
+                this.positionDisplay = document.getElementById('positionDisplay');
+                this.velocityDisplay = document.getElementById('velocityDisplay');
+                this.accelerationDisplay = document.getElementById('accelerationDisplay');
+                
+                this.startBtn = document.getElementById('startBtn');
+                this.pauseBtn = document.getElementById('pauseBtn');
+                this.resetBtn = document.getElementById('resetBtn');
+                
+                this.positionInput = document.getElementById('position');
+                this.velocityInput = document.getElementById('velocity');
+                this.accelerationInput = document.getElementById('acceleration');
+                
+                this.positionCanvas = document.getElementById('positionCanvas');
+                this.velocityCanvas = document.getElementById('velocityCanvas');
+                this.accelerationCanvas = document.getElementById('accelerationCanvas');
+                
+                this.positionCtx = this.positionCanvas.getContext('2d');
+                this.velocityCtx = this.velocityCanvas.getContext('2d');
+                this.accelerationCtx = this.accelerationCanvas.getContext('2d');
+                
+                this.tableBody = document.getElementById('tableBody');
+                this.tableData = [];
+            }
+            
+            setupEventListeners() {
+                // Botones de tipo de movimiento
+                document.querySelectorAll('.motion-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.motion-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.motionType = e.target.dataset.type;
+                        this.toggleAccelerationControls();
+                        this.reset();
+                    });
+                });
+                
+                // Botones de control
+                this.startBtn.addEventListener('click', () => this.start());
+                this.pauseBtn.addEventListener('click', () => this.pause());
+                this.resetBtn.addEventListener('click', () => this.reset());
+                
+                // Inputs de parámetros
+                this.positionInput.addEventListener('change', () => this.updateParameters());
+                this.velocityInput.addEventListener('change', () => this.updateParameters());
+                this.accelerationInput.addEventListener('change', () => this.updateParameters());
+            }
+            
+            setupCanvas() {
+                [this.positionCanvas, this.velocityCanvas, this.accelerationCanvas].forEach(canvas => {
+                    const rect = canvas.getBoundingClientRect();
+                    canvas.width = rect.width * window.devicePixelRatio;
+                    canvas.height = rect.height * window.devicePixelRatio;
+                    const ctx = canvas.getContext('2d');
+                    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+                });
+            }
+            
+            toggleAccelerationControls() {
+                const accelerationGroup = document.getElementById('acceleration-group');
+                const accelCard = document.getElementById('accelCard');
+                
+                if (this.motionType === 'variable') {
+                    accelerationGroup.style.display = 'block';
+                    accelCard.style.display = 'block';
+                } else {
+                    accelerationGroup.style.display = 'none';
+                    accelCard.style.display = 'none';
+                }
+            }
+            
+            updateParameters() {
+                this.initialPosition = parseFloat(this.positionInput.value) || 0;
+                this.initialVelocity = parseFloat(this.velocityInput.value) || 0;
+                this.acceleration = parseFloat(this.accelerationInput.value) || 0;
+                
+                if (!this.isRunning) {
+                    this.updateDisplay();
+                }
+            }
+            
+            start() {
+                if (this.isPaused) {
+                    this.startTime = Date.now() - this.pausedTime;
+                    this.isPaused = false;
+                } else {
+                    this.startTime = Date.now();
+                    this.graphData = [];
+                }
+                
+                this.isRunning = true;
+                this.animate();
+            }
+            
+            pause() {
+                if (this.isRunning && !this.isPaused) {
+                    this.isPaused = true;
+                    this.isRunning = false;
+                    this.pausedTime = Date.now() - this.startTime;
+                    cancelAnimationFrame(this.animationId);
+                }
+            }
+            
+            reset() {
+                this.isRunning = false;
+                this.isPaused = false;
+                this.currentTime = 0;
+                this.pausedTime = 0;
+                this.graphData = [];
+                this.tableData = [];
+                cancelAnimationFrame(this.animationId);
+                
+                this.object.style.left = '10px';
+                this.updateDisplay();
+                this.drawGraphs();
+                this.updateTable();
+            }
+            
+            animate() {
+                if (!this.isRunning) return;
+                
+                this.currentTime = (Date.now() - this.startTime) / 1000; // Convertir a segundos
+                
+                const position = this.calculatePosition(this.currentTime);
+                const velocity = this.calculateVelocity(this.currentTime);
+                
+                // Actualizar posición visual del objeto
+                const trackWidth = document.querySelector('.track').offsetWidth - 60;
+                const pixelPosition = Math.min(Math.max(10 + (position * 5), 10), trackWidth);
+                this.object.style.left = pixelPosition + 'px';
+                
+                // Guardar datos para gráfica
+                this.graphData.push({
+                    time: this.currentTime,
+                    position: position,
+                    velocity: velocity
+                });
+                
+                // Guardar datos para tabla (cada 0.5 segundos aproximadamente)
+                if (this.tableData.length === 0 || this.currentTime - this.tableData[this.tableData.length - 1].time >= 0.5) {
+                    this.tableData.push({
+                        time: this.currentTime,
+                        position: position,
+                        velocity: velocity,
+                        acceleration: this.motionType === 'variable' ? this.acceleration : 0
+                    });
+                    this.updateTable();
+                }
+                
+                if (this.graphData.length > this.maxDataPoints) {
+                    this.graphData.shift();
+                }
+                
+                this.updateDisplay();
+                this.drawGraphs();
+                
+                // Continuar animación si el objeto está dentro de los límites
+                if (pixelPosition < trackWidth && this.currentTime < 20) {
+                    this.animationId = requestAnimationFrame(() => this.animate());
+                } else {
+                    this.isRunning = false;
+                    // Agregar datos finales a la tabla cuando termine la simulación
+                    this.addFinalDataToTable();
+                }
+            }
+            
+            calculatePosition(t) {
+                if (this.motionType === 'uniform') {
+                    // MRU: x = x₀ + v₀t
+                    return this.initialPosition + this.initialVelocity * t;
+                } else {
+                    // MRUV: x = x₀ + v₀t + ½at²
+                    return this.initialPosition + this.initialVelocity * t + 0.5 * this.acceleration * t * t;
+                }
+            }
+            
+            calculateVelocity(t) {
+                if (this.motionType === 'uniform') {
+                    // MRU: v = v₀ (constante)
+                    return this.initialVelocity;
+                } else {
+                    // MRUV: v = v₀ + at
+                    return this.initialVelocity + this.acceleration * t;
+                }
+            }
+            
+            updateDisplay() {
+                const position = this.calculatePosition(this.currentTime);
+                const velocity = this.calculateVelocity(this.currentTime);
+                
+                this.timeDisplay.innerHTML = `${this.currentTime.toFixed(1)}<span class="unit">s</span>`;
+                this.positionDisplay.innerHTML = `${position.toFixed(1)}<span class="unit">m</span>`;
+                this.velocityDisplay.innerHTML = `${velocity.toFixed(1)}<span class="unit">m/s</span>`;
+                
+                if (this.motionType === 'variable') {
+                    this.accelerationDisplay.innerHTML = `${this.acceleration.toFixed(1)}<span class="unit">m/s²</span>`;
+                }
+                
+                this.updateFormulas();
+            }
+            
+            updateFormulas() {
+                const t = this.currentTime;
+                const x0 = this.initialPosition;
+                const v0 = this.initialVelocity;
+                const a = this.acceleration;
+                
+                // Actualizar fórmulas según el tipo de movimiento
+                if (this.motionType === 'uniform') {
+                    // MRU
+                    document.getElementById('positionFormulaText').textContent = 'x = x₀ + v₀t';
+                    document.getElementById('velocityFormulaText').textContent = 'v = v₀';
+                    document.getElementById('accelerationFormulaText').textContent = 'a = 0';
+                    
+                    // Sustituciones
+                    const position = this.calculatePosition(t);
+                    document.getElementById('positionSubstitution').textContent = 
+                        `x = ${x0} + ${v0}(${t.toFixed(1)}) = ${position.toFixed(1)} m`;
+                    document.getElementById('velocitySubstitution').textContent = 
+                        `v = ${v0} m/s`;
+                    document.getElementById('accelerationSubstitution').textContent = 
+                        `a = 0 m/s²`;
+                } else {
+                    // MRUV
+                    document.getElementById('positionFormulaText').textContent = 'x = x₀ + v₀t + ½at²';
+                    document.getElementById('velocityFormulaText').textContent = 'v = v₀ + at';
+                    document.getElementById('accelerationFormulaText').textContent = 'a = constante';
+                    
+                    // Sustituciones
+                    const position = this.calculatePosition(t);
+                    const velocity = this.calculateVelocity(t);
+                    document.getElementById('positionSubstitution').textContent = 
+                        `x = ${x0} + ${v0}(${t.toFixed(1)}) + ½(${a})(${t.toFixed(1)})² = ${position.toFixed(1)} m`;
+                    document.getElementById('velocitySubstitution').textContent = 
+                        `v = ${v0} + ${a}(${t.toFixed(1)}) = ${velocity.toFixed(1)} m/s`;
+                    document.getElementById('accelerationSubstitution').textContent = 
+                        `a = ${a} m/s²`;
+                }
+            }
+            
+            drawGraphs() {
+                if (this.graphData.length < 2) return;
+                
+                // Configurar escalas comunes
+                const maxTime = Math.max(...this.graphData.map(d => d.time));
+                const minPosition = Math.min(...this.graphData.map(d => d.position));
+                const maxPosition = Math.max(...this.graphData.map(d => d.position));
+                const minVelocity = Math.min(...this.graphData.map(d => d.velocity));
+                const maxVelocity = Math.max(...this.graphData.map(d => d.velocity));
+                
+                // Gráfica de Posición
+                this.drawSingleGraph(this.positionCanvas, this.positionCtx, 'position', '#4facfe', 
+                    minPosition, maxPosition, maxTime, 't(s)', 'x(m)');
+                
+                // Gráfica de Velocidad
+                this.drawSingleGraph(this.velocityCanvas, this.velocityCtx, 'velocity', '#28a745', 
+                    minVelocity, maxVelocity, maxTime, 't(s)', 'v(m/s)');
+                
+                // Gráfica de Aceleración
+                const acceleration = this.motionType === 'variable' ? this.acceleration : 0;
+                this.drawSingleGraph(this.accelerationCanvas, this.accelerationCtx, 'acceleration', '#dc3545', 
+                    acceleration - 0.5, acceleration + 0.5, maxTime, 't(s)', 'a(m/s²)', true);
+            }
+            
+            drawSingleGraph(canvas, ctx, property, color, minValue, maxValue, maxTime, xLabel, yLabel, isConstant = false) {
+                const rect = canvas.getBoundingClientRect();
+                const width = rect.width;
+                const height = rect.height;
+                
+                ctx.clearRect(0, 0, width, height);
+                
+                // Mejorar márgenes y escalado
+                const margin = 60;
+                const graphWidth = width - 2 * margin;
+                const graphHeight = height - 2 * margin;
+                
+                // Calcular valores reales basados en los parámetros actuales
+                let adjustedMinValue, adjustedMaxValue;
+                
+                if (property === 'position') {
+                    // Para posición, calcular el rango real basado en las ecuaciones
+                    const t0 = 0;
+                    const tf = Math.ceil(maxTime);
+                    const pos0 = this.calculatePosition(t0);
+                    const posf = this.calculatePosition(tf);
+                    adjustedMinValue = Math.min(pos0, posf, this.initialPosition) - 2;
+                    adjustedMaxValue = Math.max(pos0, posf, this.initialPosition) + 2;
+                } else if (property === 'velocity') {
+                    // Para velocidad, calcular el rango real
+                    const t0 = 0;
+                    const tf = Math.ceil(maxTime);
+                    const vel0 = this.calculateVelocity(t0);
+                    const velf = this.calculateVelocity(tf);
+                    const padding = Math.abs(velf - vel0) * 0.1 + 1;
+                    adjustedMinValue = Math.min(vel0, velf) - padding;
+                    adjustedMaxValue = Math.max(vel0, velf) + padding;
+                } else {
+                    // Para aceleración
+                    const acc = this.motionType === 'variable' ? this.acceleration : 0;
+                    adjustedMinValue = acc - 1;
+                    adjustedMaxValue = acc + 1;
+                }
+                
+                const adjustedValueRange = adjustedMaxValue - adjustedMinValue;
+                
+                // Usar tiempo entero para el escalado
+                const maxTimeInt = Math.max(Math.ceil(maxTime), 5); // Mínimo 5 segundos para mejor visualización
+                const timeScale = graphWidth / maxTimeInt;
+                const valueScale = graphHeight / adjustedValueRange;
+                
+                // Dibujar grid de fondo
+                ctx.strokeStyle = '#f1f3f4';
+                ctx.lineWidth = 1;
+                
+                // Grid vertical (tiempo) - líneas cada segundo
+                for (let i = 0; i <= maxTimeInt; i++) {
+                    const x = margin + (i * timeScale);
+                    ctx.beginPath();
+                    ctx.moveTo(x, margin);
+                    ctx.lineTo(x, height - margin);
+                    ctx.stroke();
+                }
+                
+                // Grid horizontal (valores) - líneas cada 10 unidades
+                const minRounded = Math.floor(adjustedMinValue / 10) * 10;
+                const maxRounded = Math.ceil(adjustedMaxValue / 10) * 10;
+                
+                for (let value = minRounded; value <= maxRounded; value += 10) {
+                    if (value >= adjustedMinValue && value <= adjustedMaxValue) {
+                        const y = height - margin - ((value - adjustedMinValue) * valueScale);
+                        ctx.beginPath();
+                        ctx.moveTo(margin, y);
+                        ctx.lineTo(width - margin, y);
+                        ctx.stroke();
+                    }
+                }
+                
+                // Dibujar ejes principales
+                ctx.strokeStyle = '#2c3e50';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                // Eje X
+                ctx.moveTo(margin, height - margin);
+                ctx.lineTo(width - margin, height - margin);
+                // Eje Y
+                ctx.moveTo(margin, margin);
+                ctx.lineTo(margin, height - margin);
+                ctx.stroke();
+                
+                // Dibujar línea de referencia en y=0 si aplica
+                if (adjustedMinValue <= 0 && adjustedMaxValue >= 0) {
+                    ctx.strokeStyle = '#dc3545';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath();
+                    const zeroY = height - margin - ((0 - adjustedMinValue) * valueScale);
+                    ctx.moveTo(margin, zeroY);
+                    ctx.lineTo(width - margin, zeroY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+                
+                // Dibujar gráfica principal usando ecuaciones exactas
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                
+                if (isConstant && property === 'acceleration') {
+                    // Para aceleración constante, dibujar línea horizontal
+                    const acceleration = this.motionType === 'variable' ? this.acceleration : 0;
+                    const y = height - margin - ((acceleration - adjustedMinValue) * valueScale);
+                    ctx.moveTo(margin, y);
+                    ctx.lineTo(width - margin, y);
+                } else {
+                    // Dibujar curva usando ecuaciones exactas con más puntos para suavidad
+                    const numPoints = 200;
+                    for (let i = 0; i <= numPoints; i++) {
+                        const t = (maxTimeInt * i) / numPoints;
+                        let value;
+                        
+                        if (property === 'position') {
+                            value = this.calculatePosition(t);
+                        } else if (property === 'velocity') {
+                            value = this.calculateVelocity(t);
+                        } else {
+                            value = this.motionType === 'variable' ? this.acceleration : 0;
+                        }
+                        
+                        const x = margin + (t * timeScale);
+                        const y = height - margin - ((value - adjustedMinValue) * valueScale);
+                        
+                        if (i === 0) {
+                            ctx.moveTo(x, y);
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                    }
+                }
+                
+                ctx.stroke();
+                
+                // Agregar puntos de datos reales para verificación
+                if (this.graphData.length > 0) {
+                    ctx.fillStyle = color;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    
+                    // Mostrar solo algunos puntos para no saturar
+                    const pointInterval = Math.max(1, Math.floor(this.graphData.length / 15));
+                    this.graphData.forEach((point, index) => {
+                        if (index % pointInterval === 0 || index === this.graphData.length - 1) {
+                            const x = margin + (point.time * timeScale);
+                            let value;
+                            
+                            if (property === 'position') {
+                                value = point.position;
+                            } else if (property === 'velocity') {
+                                value = point.velocity;
+                            } else {
+                                value = this.motionType === 'variable' ? this.acceleration : 0;
+                            }
+                            
+                            const y = height - margin - ((value - adjustedMinValue) * valueScale);
+                            
+                            // Punto con borde blanco para mejor visibilidad
+                            ctx.beginPath();
+                            ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                            ctx.fill();
+                            ctx.stroke();
+                        }
+                    });
+                }
+                
+                // Etiquetas de los ejes
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(xLabel, width / 2, height - 10);
+                
+                ctx.save();
+                ctx.translate(15, height / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillText(yLabel, 0, 0);
+                ctx.restore();
+                
+                // Valores en los ejes con mejor distribución
+                ctx.fillStyle = '#495057';
+                ctx.font = '11px Arial';
+                ctx.textAlign = 'center';
+                
+                // Valores en eje X (tiempo) - intervalos de 1 segundo
+                for (let i = 0; i <= maxTimeInt; i++) {
+                    const x = margin + (i * timeScale);
+                    ctx.fillText(i.toString(), x, height - margin + 20);
+                }
+                
+                // Valores en eje Y - cada 10 unidades con mejor espaciado
+                ctx.textAlign = 'right';
+                const labelSpacing = 25; // Espaciado mínimo entre etiquetas en píxeles
+                let lastLabelY = -1000; // Posición de la última etiqueta dibujada
+                
+                for (let value = minRounded; value <= maxRounded; value += 10) {
+                    if (value >= adjustedMinValue && value <= adjustedMaxValue) {
+                        const y = height - margin - ((value - adjustedMinValue) * valueScale);
+                        
+                        // Solo dibujar la etiqueta si hay suficiente espacio desde la anterior
+                        if (Math.abs(y - lastLabelY) >= labelSpacing) {
+                            ctx.fillText(value.toString(), margin - 12, y + 4);
+                            lastLabelY = y;
+                        }
+                    }
+                }
+                
+                ctx.textAlign = 'left'; // Resetear alineación
+            }
+            
+            addFinalDataToTable() {
+                // Agregar el último punto de datos si no está ya incluido
+                const lastTableTime = this.tableData.length > 0 ? this.tableData[this.tableData.length - 1].time : -1;
+                
+                if (Math.abs(this.currentTime - lastTableTime) > 0.1) {
+                    const position = this.calculatePosition(this.currentTime);
+                    const velocity = this.calculateVelocity(this.currentTime);
+                    
+                    this.tableData.push({
+                        time: this.currentTime,
+                        position: position,
+                        velocity: velocity,
+                        acceleration: this.motionType === 'variable' ? this.acceleration : 0
+                    });
+                    
+                    this.updateTable();
+                }
+            }
+            
+            updateTable() {
+                // Limpiar tabla
+                this.tableBody.innerHTML = '';
+                
+                // Agregar fila inicial si no hay datos
+                if (this.tableData.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>0.0</td>
+                        <td>${this.initialPosition.toFixed(1)}</td>
+                        <td>${this.initialVelocity.toFixed(1)}</td>
+                        <td>${(this.motionType === 'variable' ? this.acceleration : 0).toFixed(1)}</td>
+                    `;
+                    this.tableBody.appendChild(row);
+                    return;
+                }
+                
+                // Agregar todas las filas de datos
+                this.tableData.forEach(data => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${data.time.toFixed(1)}</td>
+                        <td>${data.position.toFixed(1)}</td>
+                        <td>${data.velocity.toFixed(1)}</td>
+                        <td>${data.acceleration.toFixed(1)}</td>
+                    `;
+                    this.tableBody.appendChild(row);
+                });
+                
+                // Hacer scroll automático hacia la última fila
+                const tableWrapper = document.querySelector('.table-wrapper');
+                tableWrapper.scrollTop = tableWrapper.scrollHeight;
+            }
+        }
+        
+        // Inicializar simulador cuando la página cargue
+        window.addEventListener('load', () => {
+            new MotionSimulator();
+        });
+        
+        // Redimensionar canvas cuando cambie el tamaño de ventana
+        window.addEventListener('resize', () => {
+            setTimeout(() => {
+                const canvases = ['positionCanvas', 'velocityCanvas', 'accelerationCanvas'];
+                canvases.forEach(canvasId => {
+                    const canvas = document.getElementById(canvasId);
+                    const ctx = canvas.getContext('2d');
+                    const rect = canvas.getBoundingClientRect();
+                    canvas.width = rect.width * window.devicePixelRatio;
+                    canvas.height = rect.height * window.devicePixelRatio;
+                    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+                });
+            }, 100);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98811f4bb059b488',t:'MTc1OTM3NTgzOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
